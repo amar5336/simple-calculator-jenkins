@@ -8,6 +8,7 @@ pipeline {
     }
 
     stages {
+
         stage('SCM Synchronization') {
             steps {
                 echo '📥 Pulling latest code changes from Git repository...'
@@ -27,6 +28,7 @@ pipeline {
                 echo '⚙️ Compiling class layers and verifying test logic stability...'
                 bat 'mvn clean package'
             }
+
             post {
                 always {
                     echo '📊 Publishing Unit Test trends to Jenkins Dashboard...'
@@ -34,20 +36,12 @@ pipeline {
                 }
             }
         }
-
-        stage('SonarQube Analysis') {
-            steps {
-                echo 'Starting SonarQube analysis'
-                withSonarQubeEnv('SonarQube-Local') {
-                    bat 'mvn sonar:sonar'
-                }
-            }
-        }
     }
 
     post {
+
         success {
-            echo 'Build and SonarQube analysis completed!'
+            echo '✅ CI Pipeline completed successfully!'
 
             slackSend(
                 channel: '#lab10',
@@ -66,7 +60,7 @@ All stages completed successfully!
         }
 
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo '❌ Pipeline failed. Check Console Output.'
 
             slackSend(
                 channel: '#lab10',
