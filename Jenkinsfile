@@ -1,13 +1,11 @@
+
 pipeline {
     agent any
-    
-    
-    // Use tools Name configured in Jenkins
+
     tools {
         jdk 'JDK 25'
         maven 'Maven3'
     }
-
 
     stages {
         stage('SCM Synchronization') {
@@ -36,9 +34,8 @@ pipeline {
                 }
             }
         }
-  
 
-    stage('SonarQube Analysis') {
+        stage('SonarQube Analysis') {
             steps {
                 echo 'Starting SonarQube analysis'
                 withSonarQubeEnv('SonarQube-Local') {
@@ -51,10 +48,50 @@ pipeline {
     post {
         success {
             echo 'Build and SonarQube analysis completed!'
+
+            emailext(
+                subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+                body: """
+Hello,
+
+Your Jenkins build completed successfully!
+
+Project: ${env.JOB_NAME}
+Build Number: ${env.BUILD_NUMBER}
+Build Status: SUCCESS
+
+Check the build details:
+${env.BUILD_URL}
+
+Regards,
+Jenkins
+""",
+                to: 'codemania5336@gmail.com'
+            )
         }
+
         failure {
             echo 'Pipeline failed. Check Console Output.'
+
+            emailext(
+                subject: "FAILED: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+                body: """
+Hello,
+
+Your Jenkins build has failed.
+
+Project: ${env.JOB_NAME}
+Build Number: ${env.BUILD_NUMBER}
+Build Status: FAILURE
+
+Check the build details:
+${env.BUILD_URL}
+
+Regards,
+Jenkins
+""",
+                to: 'codemania5336@gmail.com'
+            )
         }
     }
-
 }
