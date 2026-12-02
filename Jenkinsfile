@@ -49,48 +49,38 @@ pipeline {
         success {
             echo 'Build and SonarQube analysis completed!'
 
-            emailext(
-                subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                body: """
-Hello,
+            slackSend(
+                channel: '#lab10',
+                color: 'good',
+                message: """
+SUCCESS: ${env.JOB_NAME}
 
-Your Jenkins build completed successfully!
-
-Project: ${env.JOB_NAME}
-Build Number: ${env.BUILD_NUMBER}
+Build Number: #${env.BUILD_NUMBER}
 Build Status: SUCCESS
 
-Check the build details:
-${env.BUILD_URL}
+Build URL: ${env.BUILD_URL}
 
-Regards,
-Jenkins
-""",
-                to: 'codemania5336@gmail.com'
+All stages completed successfully!
+"""
             )
         }
 
         failure {
             echo 'Pipeline failed. Check Console Output.'
 
-            emailext(
-                subject: "FAILED: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                body: """
-Hello,
+            slackSend(
+                channel: '#lab10',
+                color: 'danger',
+                message: """
+BUILD FAILED: ${env.JOB_NAME}
 
-Your Jenkins build has failed.
-
-Project: ${env.JOB_NAME}
-Build Number: ${env.BUILD_NUMBER}
+Build Number: #${env.BUILD_NUMBER}
 Build Status: FAILURE
 
-Check the build details:
-${env.BUILD_URL}
+Build URL: ${env.BUILD_URL}
 
-Regards,
-Jenkins
-""",
-                to: 'codemania5336@gmail.com'
+Please check the Jenkins Console Output.
+"""
             )
         }
     }
